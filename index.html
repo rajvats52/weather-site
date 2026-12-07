@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weather</title>
+
+  <!-- One font family, loaded from Google Fonts. If it fails to load, the browser uses a system font. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<!-- data-sky picks the sky colours: clear-day, cloudy, rain or night.
+     The JavaScript will change this value later based on the weather. -->
+<body data-sky="clear-day">
+
+  <!-- data-state is one of: idle, loading, error, ready.
+       CSS shows or hides parts of the page based on it. -->
+  <main id="app" data-state="ready">
+
+    <!-- ===== Sky part: search, city, temperature, sun arc ===== -->
+    <div class="sky">
+      <div class="inner">
+
+        <div class="controls">
+          <form class="search" id="search-form" role="search">
+            <label class="sr-only" for="city-input">City name</label>
+            <input id="city-input" name="city" type="search" placeholder="Search a city" autocomplete="off" required>
+            <button type="submit">Search</button>
+          </form>
+
+          <fieldset class="units">
+            <legend class="sr-only">Temperature unit</legend>
+            <input type="radio" name="unit" id="unit-c" value="celsius" checked>
+            <label for="unit-c">°C</label>
+            <input type="radio" name="unit" id="unit-f" value="fahrenheit">
+            <label for="unit-f">°F</label>
+          </fieldset>
+        </div>
+
+        <!-- Messages: "Loading weather…", errors, and the first-visit prompt.
+             Hidden automatically while it is empty. -->
+        <p class="status" id="status" role="status"></p>
+
+        <section class="now weather" aria-labelledby="city">
+          <div class="now-text">
+            <h1 id="city">Jaipur, India</h1>
+            <p class="date"><time id="date" datetime="2026-12-07">Monday 7 December</time></p>
+            <p class="temp" id="temp">24°</p>
+            <p class="condition"><span aria-hidden="true" id="condition-icon">☀️</span> <span id="condition">Clear sky</span></p>
+          </div>
+
+          <!-- Sun arc. The sun circle sits at the current time between sunrise and sunset.
+               --p (0 to 100) is how much of the arc the sun has already travelled. -->
+          <figure class="sunpath">
+            <svg viewBox="0 0 320 160" role="img" aria-label="The sun's position between sunrise and sunset">
+              <line class="horizon" x1="0" y1="150" x2="320" y2="150"/>
+              <path class="track" d="M20 150 A140 140 0 0 1 300 150" pathLength="100"/>
+              <path class="travelled" d="M20 150 A140 140 0 0 1 300 150" pathLength="100" style="--p: 34"/>
+              <circle class="sun" id="sun" cx="92.5" cy="27.3" r="9"/>
+            </svg>
+            <figcaption>
+              <span>Sunrise <time id="sunrise">07:08</time></span>
+              <span>Sunset <time id="sunset">17:40</time></span>
+            </figcaption>
+          </figure>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- ===== Ground part: details and forecast ===== -->
+    <div class="ground weather">
+      <div class="inner">
+
+        <dl class="details">
+          <div><dt>Feels like</dt><dd id="feels">23°</dd></div>
+          <div><dt>Humidity</dt><dd id="humidity">38%</dd></div>
+          <div><dt>Wind</dt><dd id="wind">11 km/h</dd></div>
+          <div><dt>Chance of rain</dt><dd id="rain">5%</dd></div>
+        </dl>
+
+        <section aria-labelledby="forecast-title">
+          <h2 id="forecast-title">Next five days</h2>
+
+          <!-- Each bar runs from the day's low to its high on one shared scale (8° to 28°).
+               --lo is where the bar starts and --span is how long it is, both in percent. -->
+          <ul class="forecast" id="forecast">
+            <li>
+              <span class="day">Today</span>
+              <span class="icon" aria-hidden="true">☀️</span>
+              <span class="lo"><span class="sr-only">Low </span>11°</span>
+              <span class="range" style="--lo: 15%; --span: 70%"></span>
+              <span class="hi"><span class="sr-only">High </span>25°</span>
+            </li>
+            <li>
+              <span class="day">Tue</span>
+              <span class="icon" aria-hidden="true">☀️</span>
+              <span class="lo"><span class="sr-only">Low </span>12°</span>
+              <span class="range" style="--lo: 20%; --span: 65%"></span>
+              <span class="hi"><span class="sr-only">High </span>25°</span>
+            </li>
+            <li>
+              <span class="day">Wed</span>
+              <span class="icon" aria-hidden="true">⛅</span>
+              <span class="lo"><span class="sr-only">Low </span>12°</span>
+              <span class="range" style="--lo: 20%; --span: 60%"></span>
+              <span class="hi"><span class="sr-only">High </span>24°</span>
+            </li>
+            <li>
+              <span class="day">Thu</span>
+              <span class="icon" aria-hidden="true">⛅</span>
+              <span class="lo"><span class="sr-only">Low </span>11°</span>
+              <span class="range" style="--lo: 15%; --span: 60%"></span>
+              <span class="hi"><span class="sr-only">High </span>23°</span>
+            </li>
+            <li>
+              <span class="day">Fri</span>
+              <span class="icon" aria-hidden="true">🌧️</span>
+              <span class="lo"><span class="sr-only">Low </span>10°</span>
+              <span class="range" style="--lo: 10%; --span: 60%"></span>
+              <span class="hi"><span class="sr-only">High </span>22°</span>
+            </li>
+          </ul>
+        </section>
+
+        <p class="credit">Weather data from <a href="https://open-meteo.com/">Open-Meteo</a></p>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- The JavaScript file comes in the next step. -->
+ <script src="script.js" defer></script>
+  
+</body>
+</html>

@@ -1,0 +1,366 @@
+/* ==========================================================
+   Weather site styles
+   1. Colours and sky themes (CSS variables)
+   2. Base
+   3. Sky part (search, temperature, sun arc)
+   4. Ground part (details, forecast)
+   5. Page states, motion, small screens
+   ========================================================== */
+
+/* ---------- 1. Colours ---------- */
+:root {
+  /* ground part */
+  --ground: #eaf1f8;
+  --ink: #0f2a47;
+  --ink-soft: #46607c;
+  --rule: #c5d3e2;
+  --bar: #c86a00;
+
+  /* sky part (overridden by data-sky below) */
+  --sky-top: #17407a;
+  --sky-bottom: #2e6bb0;
+  --on-sky: #ffffff;
+  --on-sky-soft: rgba(255, 255, 255, 0.85);
+  --sun: #ffc53d;
+}
+
+body[data-sky="cloudy"] { --sky-top: #3c4a5c; --sky-bottom: #5f6e80; }
+body[data-sky="rain"]   { --sky-top: #1e2a3b; --sky-bottom: #3b4f68; }
+body[data-sky="night"]  { --sky-top: #0a1630; --sky-bottom: #1c2f57; }
+
+/* ---------- 2. Base ---------- */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--ground);
+}
+
+/* Centres content and keeps lines short */
+.inner {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+/* Visible to screen readers only */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- 3. Sky part ---------- */
+.sky {
+  padding: 1.5rem 0 3rem;
+  color: var(--on-sky);
+  background: linear-gradient(to bottom, var(--sky-top), var(--sky-bottom));
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+
+.search {
+  display: flex;
+  flex: 1 1 18rem;
+  min-width: 0;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.6rem 0;
+  font: inherit;
+  font-size: 1.125rem;
+  color: var(--on-sky);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid var(--on-sky-soft);
+  border-radius: 0;
+}
+
+.search input::placeholder { color: var(--on-sky-soft); }
+
+.search button {
+  padding: 0.6rem 1.25rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--sky-top);
+  background: var(--on-sky);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.search input:focus-visible,
+.search button:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 3px;
+}
+
+/* °C / °F toggle: two radio buttons styled as one control */
+.units {
+  display: inline-flex;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.2rem;
+  border: 1.5px solid var(--on-sky-soft);
+  border-radius: 999px;
+}
+
+.units input {
+  position: absolute;
+  opacity: 0;
+}
+
+.units label {
+  padding: 0.3rem 0.9rem;
+  font-weight: 600;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.units input:checked + label {
+  color: var(--sky-top);
+  background: var(--on-sky);
+}
+
+.units input:focus-visible + label {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
+}
+
+/* Messages */
+.status {
+  margin: 2rem 0 0;
+  font-size: 1.25rem;
+}
+
+.status:empty { display: none; }
+
+/* Current weather */
+.now {
+  display: grid;
+  gap: 2rem;
+  margin-top: 2.5rem;
+}
+
+.now h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.date {
+  margin: 0.25rem 0 0;
+  color: var(--on-sky-soft);
+}
+
+.temp {
+  margin: 1rem 0 0.5rem;
+  font-size: clamp(6.5rem, 20vw, 12rem);
+  font-weight: 200;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+
+.condition {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+/* Sun arc */
+.sunpath {
+  margin: 0;
+  max-width: 22rem;
+}
+
+.sunpath svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.sunpath .horizon {
+  stroke: var(--on-sky-soft);
+  stroke-width: 1.5;
+}
+
+.sunpath path {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.sunpath .track {
+  stroke: var(--on-sky-soft);
+  stroke-width: 2;
+  stroke-dasharray: 0.4 2.4;
+  opacity: 0.7;
+}
+
+.sunpath .travelled {
+  stroke: var(--sun);
+  stroke-width: 3;
+  stroke-dasharray: var(--p, 0) 100;
+}
+
+.sunpath .sun { fill: var(--sun); }
+
+.sunpath figcaption {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.5rem;
+  color: var(--on-sky-soft);
+}
+
+/* ---------- 4. Ground part ---------- */
+.ground { padding: 2.5rem 0 3rem; }
+
+/* Four details. Rules between them separate the items. */
+.details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 0;
+}
+
+.details > div {
+  padding: 1rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.details dt { color: var(--ink-soft); }
+
+.details dd {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.ground h2 {
+  margin: 2.5rem 0 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+/* Forecast rows: day, icon, low, bar, high */
+.forecast {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.forecast li {
+  display: grid;
+  grid-template-columns: 3.5rem 2rem 2.5rem 1fr 2.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--rule);
+  font-variant-numeric: tabular-nums;
+}
+
+.forecast .day { font-weight: 600; }
+.forecast .icon { font-size: 1.4rem; line-height: 1; }
+.forecast .lo { color: var(--ink-soft); text-align: right; }
+.forecast .hi { font-weight: 600; }
+
+/* The bar: grey track with an amber stretch from low to high */
+.range {
+  position: relative;
+  height: 0.5rem;
+  background: var(--rule);
+  border-radius: 999px;
+}
+
+.range::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--lo);
+  width: var(--span);
+  background: var(--bar);
+  border-radius: 999px;
+}
+
+.credit {
+  margin: 2.5rem 0 0;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.credit a { color: var(--ink); }
+
+/* ---------- 5. States, motion, larger screens ---------- */
+
+/* Loading: dim the old data. Idle or error: hide the weather, show only the message. */
+.weather { transition: opacity 0.2s; }
+main[data-state="loading"] .weather { opacity: 0.45; }
+main[data-state="idle"] .weather,
+main[data-state="error"] .weather { display: none; }
+
+/* An error gets an amber bar on its left edge */
+main[data-state="error"] .status {
+  padding-left: 1rem;
+  border-left: 4px solid var(--sun);
+}
+
+/* One moment of motion: the sun's path draws itself when the page loads */
+@media (prefers-reduced-motion: no-preference) {
+  .sunpath .travelled {
+    animation: draw 1.2s ease-out;
+  }
+}
+
+@keyframes draw {
+  from { stroke-dasharray: 0 100; }
+}
+
+/* Tablet and up */
+@media (min-width: 45rem) {
+  .inner { padding: 0 2rem; }
+
+  .now {
+    grid-template-columns: 1fr minmax(16rem, 22rem);
+    align-items: end;
+  }
+
+  .details { grid-template-columns: repeat(4, 1fr); }
+
+  .details > div {
+    padding: 0.5rem 1.25rem;
+    border-top: 0;
+    border-left: 1px solid var(--rule);
+  }
+
+  .details > div:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .forecast li {
+    grid-template-columns: 5rem 2.5rem 3rem 1fr 3rem;
+    gap: 1rem;
+  }
+}
